@@ -1,0 +1,174 @@
+<app-page-header
+  titulo="Dashboard"
+  subtitulo="Monitoramento em tempo real"
+  icone="pi-chart-line"
+/>
+
+@if (emFadiga()) {
+  <p-message
+    severity="error"
+    class="dashboard__alerta-fadiga"
+    [style]="{ marginBottom: '20px', display: 'block' }"
+  >
+    <span class="p-message-text">
+      <i class="pi pi-exclamation-triangle" style="margin-right: 8px;"></i>
+      Alerta de fadiga: frequência cardíaca elevada
+      ({{ leituraBio()?.freq_cardiaca }} bpm). Reduza a intensidade.
+    </span>
+  </p-message>
+}
+
+@if (erro()) {
+  <p-message severity="warn" [style]="{ marginBottom: '20px', display: 'block' }">
+    <span class="p-message-text">{{ erro() }}</span>
+  </p-message>
+}
+
+@if (carregando() && !leituraBio()) {
+  <app-loading-skeleton label="cards KPI" [linhas]="[1,2,3,4]" />
+} @else {
+  <div class="dashboard__kpis">
+    <app-kpi-card
+      titulo="Freq. Cardíaca"
+      [valor]="leituraBio()?.freq_cardiaca ?? '--'"
+      unidade="bpm"
+      icone="pi-heart"
+      [variacao]="variacaoFc()"
+      [alerta]="emFadiga()"
+    />
+    <app-kpi-card
+      titulo="Temperatura"
+      [valor]="leituraBio()?.temperatura_corporal ?? '--'"
+      unidade="°C"
+      icone="pi-sun"
+      [alerta]="(leituraBio()?.temperatura_corporal ?? 0) > 38"
+    />
+    <app-kpi-card
+      titulo="Velocidade"
+      [valor]="leituraGps()?.velocidade ?? '--'"
+      unidade="km/h"
+      icone="pi-bolt"
+      [variacao]="variacaoVel()"
+    />
+    <app-kpi-card
+      titulo="Passos"
+      [valor]="leituraGps()?.passos ?? '--'"
+      icone="pi-map-marker"
+    />
+  </div>
+}
+
+@if (biometria().length > 0 || gps().length > 0) {
+  <div class="dashboard__graficos">
+    <div class="dashboard__grafico-card">
+      <h3 class="dashboard__grafico-titulo">
+        <i class="pi pi-heart"></i> Frequência Cardíaca
+      </h3>
+      <div class="dashboard__grafico-area">
+        <p-chart
+          type="line"
+          [data]="graficoFcDados()"
+          [options]="graficoOpcoes"
+          height="220"
+        />
+      </div>
+    </div>
+
+    <div class="dashboard__grafico-card">
+      <h3 class="dashboard__grafico-titulo">
+        <i class="pi pi-bolt"></i> Velocidade
+      </h3>
+      <div class="dashboard__grafico-area">
+        <p-chart
+          type="line"
+          [data]="graficoVelDados()"
+          [options]="graficoOpcoes"
+          height="220"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard__tabelas">
+    <div class="dashboard__tabela-card">
+      <h3 class="dashboard__tabela-titulo">
+        <i class="pi pi-heart"></i> Últimas leituras biométricas
+      </h3>
+      @if (miniBio().length) {
+        <p-table
+          [value]="miniBio()"
+          [stripedRows]="true"
+          [rowHover]="true"
+          dataKey="id"
+          [tableStyle]="{ 'min-width': '100%' }"
+        >
+          <ng-template #header>
+            <tr>
+              <th>ID</th>
+              <th>Treino</th>
+              <th>Data/Hora</th>
+              <th>FC</th>
+              <th>Temp.</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-l>
+            <tr>
+              <td>{{ l.id }}</td>
+              <td><span class="treino-badge">{{ l.treino_id }}</span></td>
+              <td>{{ l.ts | dateTimeBr }}</td>
+              <td>
+                <span class="fc-valor" [class.fc-alerta]="l.freq_cardiaca >= 180">
+                  {{ l.freq_cardiaca }} bpm
+                </span>
+              </td>
+              <td>{{ l.temperatura_corporal }} °C</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      } @else {
+        <app-empty-state titulo="Sem leituras" icone="pi-heart" />
+      }
+    </div>
+
+    <div class="dashboard__tabela-card">
+      <h3 class="dashboard__tabela-titulo">
+        <i class="pi pi-map-marker"></i> Últimas leituras GPS
+      </h3>
+      @if (miniGps().length) {
+        <p-table
+          [value]="miniGps()"
+          [stripedRows]="true"
+          [rowHover]="true"
+          dataKey="id"
+        >
+          <ng-template #header>
+            <tr>
+              <th>ID</th>
+              <th>Treino</th>
+              <th>Data/Hora</th>
+              <th>Velocidade</th>
+              <th>Passos</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-g>
+            <tr>
+              <td>{{ g.id }}</td>
+              <td><span class="treino-badge">{{ g.treino_id }}</span></td>
+              <td>{{ g.ts | dateTimeBr }}</td>
+              <td>{{ g.velocidade }} km/h <span class="pace">({{ g.velocidade | paceFromKmh }}/km)</span></td>
+              <td>{{ g.passos }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      } @else {
+        <app-empty-state titulo="Sem leituras GPS" icone="pi-map-marker" />
+      }
+    </div>
+  </div>
+} @else if (!carregando()) {
+  <app-empty-state
+    titulo="Sem dados disponíveis"
+    mensagem="Verifique se o backend está rodando e o dispositivo IoT está enviando dados."
+    icone="pi-wifi"
+  />
+}

@@ -1,0 +1,67 @@
+.kpi-card {
+  background: var(--app-card-bg);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 20px 24px;
+  transition: box-shadow 0.2s, background 0.2s;
+  border-left: 4px solid transparent;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(31, 62, 58, 0.12);
+  }
+
+  &--alerta {
+    border-left-color: var(--status-alert);
+    background: color-mix(in srgb, var(--app-card-bg) 93%, var(--status-alert) 7%);
+
+    .kpi-card__numero { color: var(--status-alert); }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  &__icone {
+    font-size: 1rem;
+    color: var(--p-primary-500, #3e9384);
+    opacity: 0.85;
+  }
+
+  &__titulo {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--app-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__valor {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  &__numero {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--app-text);
+    line-height: 1;
+  }
+
+  &__unidade {
+    font-size: 0.9rem;
+    color: var(--app-text-muted);
+    font-weight: 400;
+  }
+
+  &__variacao {
+    font-size: 0.85rem;
+    margin-left: 2px;
+
+    &--up   { color: var(--status-alert); }
+    &--down { color: var(--status-ok);    }
+  }
+}

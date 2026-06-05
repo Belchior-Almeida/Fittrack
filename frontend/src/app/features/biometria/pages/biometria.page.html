@@ -1,0 +1,142 @@
+<app-page-header
+  titulo="Biometria"
+  subtitulo="Histórico completo de leituras biométricas"
+  icone="pi-heart"
+/>
+
+@if (erro()) {
+  <p-message severity="warn" [style]="{ marginBottom: '16px', display: 'block' }">
+    <span class="p-message-text">{{ erro() }}</span>
+  </p-message>
+}
+
+@if (carregando() && !biometria().length) {
+  <app-loading-skeleton label="leituras biométricas" />
+} @else if (!biometria().length) {
+  <app-empty-state
+    titulo="Sem leituras biométricas"
+    mensagem="Aguardando dados do dispositivo IoT..."
+    icone="pi-heart"
+  />
+} @else {
+  <div class="tabela-card">
+    <p-table
+      #tabela
+      [value]="biometria()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [stripedRows]="true"
+      [rowHover]="true"
+      dataKey="id"
+      [loading]="carregando()"
+      sortField="ts"
+      [sortOrder]="-1"
+      [globalFilterFields]="['id','treino_id','freq_cardiaca','temperatura_corporal']"
+      [scrollable]="true"
+      exportFilename="biometria-fittrack"
+    >
+      <ng-template #caption>
+        <div class="tabela-caption">
+          <span class="tabela-caption__total">
+            {{ totalLeituras() }} leituras
+          </span>
+          <div class="tabela-caption__filtros">
+            <p-select
+              [options]="treinosDisponiveis()"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Filtrar treino"
+              [style]="{ width: '160px' }"
+              (onChange)="filtrarPorTreino($event)"
+            />
+            <p-icon-field>
+              <p-inputicon class="pi pi-search" />
+              <input
+                pInputText
+                type="text"
+                placeholder="Busca global…"
+                (input)="aplicarFiltroGlobal($event)"
+                aria-label="Busca global na tabela"
+              />
+            </p-icon-field>
+            <button
+              pButton
+              pTooltip="Exportar CSV"
+              tooltipPosition="top"
+              icon="pi pi-download"
+              class="p-button-outlined p-button-sm"
+              (click)="exportar()"
+              aria-label="Exportar tabela como CSV"
+            ></button>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="id" scope="col">
+            ID <p-sortIcon field="id" />
+          </th>
+          <th pSortableColumn="treino_id" scope="col">
+            Treino <p-sortIcon field="treino_id" />
+          </th>
+          <th pSortableColumn="ts" scope="col">
+            Data/Hora <p-sortIcon field="ts" />
+          </th>
+          <th pSortableColumn="freq_cardiaca" scope="col">
+            Freq. Cardíaca <p-sortIcon field="freq_cardiaca" />
+          </th>
+          <th pSortableColumn="temperatura_corporal" scope="col">
+            Temperatura <p-sortIcon field="temperatura_corporal" />
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-l>
+        <tr>
+          <td>{{ l.id }}</td>
+          <td><span class="treino-badge">{{ l.treino_id }}</span></td>
+          <td>{{ l.ts | dateTimeBr }}</td>
+          <td>
+            <div class="fc-cell">
+              <span class="fc-cell__valor" [class.fc-alerta]="l.freq_cardiaca >= 180">
+                {{ l.freq_cardiaca }} bpm
+              </span>
+              <span
+                class="zona-tag"
+                [class]="'zona-tag zona-' + zonaFcClass(l.freq_cardiaca)"
+                [attr.aria-label]="'Zona: ' + zonaLabel(l.freq_cardiaca)"
+              >
+                {{ zonaLabel(l.freq_cardiaca) }}
+              </span>
+            </div>
+          </td>
+          <td [class.temp-alerta]="tempAlerta(l.temperatura_corporal)">
+            {{ l.temperatura_corporal }} °C
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">
+            <app-empty-state
+              titulo="Nenhuma leitura encontrada"
+              mensagem="Tente alterar os filtros"
+              icone="pi-filter-slash"
+            />
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #loadingbody>
+        <tr>
+          <td colspan="5" style="padding: 20px; text-align: center; color: #9aa8a3;">
+            Carregando...
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

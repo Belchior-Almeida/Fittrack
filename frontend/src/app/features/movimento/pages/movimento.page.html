@@ -1,0 +1,116 @@
+<app-page-header
+  titulo="Movimento / GPS"
+  subtitulo="Histórico de rastreamento e velocidade"
+  icone="pi-map-marker"
+/>
+
+@if (erro()) {
+  <p-message severity="warn" [style]="{ marginBottom: '16px', display: 'block' }">
+    <span class="p-message-text">{{ erro() }}</span>
+  </p-message>
+}
+
+@if (carregando() && !gps().length) {
+  <app-loading-skeleton label="leituras GPS" />
+} @else if (!gps().length) {
+  <app-empty-state
+    titulo="Sem leituras GPS"
+    mensagem="Aguardando dados do dispositivo IoT..."
+    icone="pi-map-marker"
+  />
+} @else {
+  <div class="tabela-card">
+    <p-table
+      #tabela
+      [value]="gps()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [stripedRows]="true"
+      [rowHover]="true"
+      dataKey="id"
+      [loading]="carregando()"
+      sortField="ts"
+      [sortOrder]="-1"
+      [globalFilterFields]="['id','treino_id','velocidade','passos']"
+      [scrollable]="true"
+      exportFilename="gps-fittrack"
+    >
+      <ng-template #caption>
+        <div class="tabela-caption">
+          <span class="tabela-caption__total">{{ totalLeituras() }} leituras</span>
+          <div class="tabela-caption__filtros">
+            <p-select
+              [options]="treinosDisponiveis()"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Filtrar treino"
+              [style]="{ width: '160px' }"
+              (onChange)="filtrarPorTreino($event)"
+            />
+            <p-icon-field>
+              <p-inputicon class="pi pi-search" />
+              <input
+                pInputText
+                type="text"
+                placeholder="Busca global…"
+                (input)="aplicarFiltroGlobal($event)"
+                aria-label="Busca global"
+              />
+            </p-icon-field>
+            <button
+              pButton
+              pTooltip="Exportar CSV"
+              tooltipPosition="top"
+              icon="pi pi-download"
+              class="p-button-outlined p-button-sm"
+              (click)="exportar()"
+              aria-label="Exportar CSV"
+            ></button>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="id" scope="col">ID <p-sortIcon field="id" /></th>
+          <th pSortableColumn="treino_id" scope="col">Treino <p-sortIcon field="treino_id" /></th>
+          <th pSortableColumn="ts" scope="col">Data/Hora <p-sortIcon field="ts" /></th>
+          <th pSortableColumn="latitude" scope="col">Latitude <p-sortIcon field="latitude" /></th>
+          <th pSortableColumn="longitude" scope="col">Longitude <p-sortIcon field="longitude" /></th>
+          <th pSortableColumn="velocidade" scope="col">Velocidade <p-sortIcon field="velocidade" /></th>
+          <th pSortableColumn="passos" scope="col">Passos <p-sortIcon field="passos" /></th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-g>
+        <tr>
+          <td>{{ g.id }}</td>
+          <td><span class="treino-badge">{{ g.treino_id }}</span></td>
+          <td>{{ g.ts | dateTimeBr }}</td>
+          <td class="coordenada">{{ g.latitude.toFixed(5) }}</td>
+          <td class="coordenada">{{ g.longitude.toFixed(5) }}</td>
+          <td>
+            <div class="vel-cell">
+              <span class="vel-cell__kmh">{{ g.velocidade }} km/h</span>
+              <span class="vel-cell__pace">{{ g.velocidade | paceFromKmh }}/km</span>
+            </div>
+          </td>
+          <td>{{ g.passos }}</td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="7">
+            <app-empty-state
+              titulo="Nenhuma leitura encontrada"
+              mensagem="Tente alterar os filtros"
+              icone="pi-filter-slash"
+            />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

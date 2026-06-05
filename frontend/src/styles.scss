@@ -1,0 +1,114 @@
+@layer theme, base, primeng, app;
+
+/* ─────────── Design tokens – light (default) ─────────── */
+:root {
+  /* Layout */
+  --app-radius:     14px;
+  --sidebar-width:  250px;
+  --topbar-height:  60px;
+
+  /* Backgrounds */
+  --app-bg:           #F4F7F5;
+  --app-card-bg:      #FFFFFF;
+  --app-card-bg-alt:  #F7F9F8;
+  --app-surface:      #FFFFFF;
+
+  /* Border & shadow */
+  --app-border:  #DDE4E1;
+  --app-shadow:  0 2px 10px rgba(31, 62, 58, 0.06);
+
+  /* Typography */
+  --app-text:        #2F3835;
+  --app-text-muted:  #738079;
+  --app-text-subtle: #9AA8A3;
+
+  /* Badge (treino-id chips, etc.) */
+  --app-badge-bg:   #EEF6F4;
+  --app-badge-text: #3E9384;
+
+  /* Zona FC */
+  --zona-repouso:  #8FB8AC;
+  --zona-leve:     #7FB069;
+  --zona-aerobico: #E0C879;
+  --zona-limiar:   #E0A458;
+  --zona-maximo:   #D98E8E;
+
+  /* Status */
+  --status-ok:    #7FB069;
+  --status-alert: #E07A5F;
+}
+
+/* ─────────── Design tokens – dark overrides ─────────── */
+.fittrack-dark {
+  --app-bg:           #1D2422;
+  --app-card-bg:      #2F3835;
+  --app-card-bg-alt:  #252F2C;
+  --app-surface:      #263330;
+
+  --app-border:  #45504C;
+  --app-shadow:  0 2px 14px rgba(0, 0, 0, 0.28);
+
+  --app-text:        #EDF1EF;
+  --app-text-muted:  #9AA8A3;
+  --app-text-subtle: #586460;
+
+  --app-badge-bg:   rgba(62, 147, 132, 0.18);
+  --app-badge-text: #5DAB9A;
+}
+
+/* ─────────── Base reset ─────────── */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--app-bg);
+  color: var(--app-text);
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ─────────── Zona FC tag ─────────── */
+.zona-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  display: inline-block;
+
+  &.zona-repouso  { background: rgba(143,184,172,.25); color: #2a5e56; }
+  &.zona-leve     { background: rgba(127,176,105,.25); color: #3a6b24; }
+  &.zona-aerobico { background: rgba(224,200,121,.3);  color: #7a5f10; }
+  &.zona-limiar   { background: rgba(224,164, 88,.3);  color: #7a4510; }
+  &.zona-maximo   { background: rgba(217,142,142,.3);  color: #8b2c2c; }
+}
+
+.fittrack-dark .zona-tag {
+  &.zona-repouso  { background: rgba(143,184,172,.15); color: #8fb8ac; }
+  &.zona-leve     { background: rgba(127,176,105,.15); color: #7fb069; }
+  &.zona-aerobico { background: rgba(224,200,121,.18); color: #e0c879; }
+  &.zona-limiar   { background: rgba(224,164, 88,.18); color: #e0a458; }
+  &.zona-maximo   { background: rgba(217,142,142,.18); color: #d98e8e; }
+}
+
+/* ─────────── Live status dot ─────────── */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  display: inline-block;
+  flex-shrink: 0;
+
+  &.pulsando { animation: pulsar 1.5s ease-in-out infinite; }
+  &.offline  { background: var(--status-alert); animation: none; }
+}
+
+@keyframes pulsar {
+  0%, 100% { opacity: 1;   transform: scale(1);   }
+  50%       { opacity: 0.5; transform: scale(1.3); }
+}
+
+/* ─────────── Scrollbar ─────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--app-border); border-radius: 3px; }

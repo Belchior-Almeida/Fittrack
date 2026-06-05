@@ -1,0 +1,46 @@
+<aside class="sidebar" aria-label="Navegação principal">
+  <div class="sidebar__brand">
+    <i class="pi pi-bolt sidebar__brand-icon"></i>
+    <span class="sidebar__brand-name">FitTrack</span>
+  </div>
+
+  <nav class="sidebar__nav">
+    <ul role="menubar" aria-orientation="vertical">
+      @for (item of navItems; track item.label) {
+        <li role="none">
+          <a
+            [routerLink]="item.routerLink"
+            routerLinkActive="sidebar__link--ativo"
+            class="sidebar__link"
+            role="menuitem"
+            [attr.aria-label]="item.label"
+          >
+            <i [class]="item.icon + ' sidebar__link-icon'"></i>
+            <span class="sidebar__link-label">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__status">
+      <span
+        class="status-dot"
+        [class.pulsando]="ativo()"
+        [class.offline]="!ativo()"
+        aria-hidden="true"
+      ></span>
+      <span class="sidebar__status-texto">{{ ativo() ? 'Live' : 'Offline' }}</span>
+    </div>
+
+    <button
+      class="sidebar__tema-btn"
+      (click)="temaAlterado.emit()"
+      [attr.aria-label]="temaEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+      [title]="temaEscuro() ? 'Tema claro' : 'Tema escuro'"
+    >
+      <i [class]="'pi ' + (temaEscuro() ? 'pi-sun' : 'pi-moon')"></i>
+    </button>
+  </div>
+</aside>

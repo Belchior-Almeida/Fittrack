@@ -1,0 +1,58 @@
+.tabela-card {
+  background: var(--app-card-bg);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+  transition: background 0.2s;
+}
+
+.treino-badge {
+  background: var(--app-badge-bg);
+  color: var(--app-badge-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  transition: background 0.2s;
+
+  &--lg {
+    font-size: 0.85rem;
+    padding: 4px 12px;
+  }
+}
+
+.fc-alerta { color: var(--status-alert); font-weight: 600; }
+
+.duracao {
+  font-size: 0.82rem;
+  color: var(--app-text-muted);
+  font-weight: 500;
+}
+
+.expanded-row > td {
+  padding: 0 !important;
+  background: var(--app-card-bg-alt);
+}
+
+.expanded-content {
+  padding: 16px 24px 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.expanded-section {
+  &__titulo {
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--app-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .pi { color: #3e9384; }
+  }
+}

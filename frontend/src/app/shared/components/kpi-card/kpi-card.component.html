@@ -1,0 +1,25 @@
+<div class="kpi-card" [class.kpi-card--alerta]="alerta()">
+  <div class="kpi-card__header">
+    @if (icone()) {
+      <i [class]="'pi ' + icone() + ' kpi-card__icone'"></i>
+    }
+    <span class="kpi-card__titulo">{{ titulo() }}</span>
+  </div>
+
+  <div class="kpi-card__valor">
+    <span class="kpi-card__numero">{{ valor() }}</span>
+    @if (unidade()) {
+      <span class="kpi-card__unidade">{{ unidade() }}</span>
+    }
+    @if (variacao()) {
+      <i
+        class="kpi-card__variacao pi"
+        [ngClass]="{
+          'pi-arrow-up kpi-card__variacao--up': variacao() === 'up',
+          'pi-arrow-down kpi-card__variacao--down': variacao() === 'down'
+        }"
+        [attr.aria-label]="variacao() === 'up' ? 'Aumentou' : 'Diminuiu'"
+      ></i>
+    }
+  </div>
+</div>

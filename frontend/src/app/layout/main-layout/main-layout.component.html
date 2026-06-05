@@ -1,0 +1,19 @@
+<p-toast position="top-right" />
+
+<div class="layout">
+  <app-sidebar
+    class="layout__sidebar"
+    [temaEscuro]="temaEscuro()"
+    (temaAlterado)="alternarTema()"
+  />
+
+  <div class="layout__conteudo">
+    <app-topbar
+      [temaEscuro]="temaEscuro()"
+      (temaAlterado)="alternarTema()"
+    />
+    <main class="layout__main" role="main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,124 @@
+.sidebar {
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--app-surface);
+  border-right: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  box-shadow: 2px 0 10px rgba(31, 62, 58, 0.04);
+  transition: background 0.2s, border-color 0.2s;
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--app-border);
+
+    &-icon { font-size: 1.4rem; color: #3e9384; }
+
+    &-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--app-text);
+      letter-spacing: -0.01em;
+    }
+  }
+
+  &__nav {
+    flex: 1;
+    padding: 12px 10px;
+    overflow-y: auto;
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--app-text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      background: var(--app-bg);
+      color: #3e9384;
+    }
+
+    &--ativo {
+      background: var(--app-badge-bg);
+      color: #3e9384;
+      font-weight: 600;
+
+      .sidebar__link-icon { color: #3e9384; }
+    }
+
+    &-icon {
+      font-size: 0.95rem;
+      width: 18px;
+      text-align: center;
+      color: var(--app-text-subtle);
+    }
+  }
+
+  &__footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--app-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  &__status-texto {
+    font-size: 0.78rem;
+    color: var(--app-text-subtle);
+    font-weight: 500;
+  }
+
+  &__tema-btn {
+    background: none;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-text-muted);
+    transition: all 0.15s;
+
+    &:hover {
+      background: var(--app-bg);
+      color: #3e9384;
+      border-color: #3e9384;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #3e9384;
+      outline-offset: 2px;
+    }
+  }
+}

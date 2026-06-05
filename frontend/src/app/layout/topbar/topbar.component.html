@@ -1,0 +1,46 @@
+<header class="topbar" role="banner">
+  <button
+    class="topbar__hamburguer"
+    (click)="abrirDrawer()"
+    aria-label="Abrir menu de navegação"
+  >
+    <i class="pi pi-bars"></i>
+  </button>
+
+  <span class="topbar__titulo">{{ tituloPagina() }}</span>
+
+  <div class="topbar__acoes">
+    <div class="topbar__status" [attr.aria-label]="ativo() ? 'Conexão ativa' : 'Sem conexão'">
+      <span
+        class="status-dot"
+        [class.pulsando]="ativo()"
+        [class.offline]="!ativo()"
+        aria-hidden="true"
+      ></span>
+      <span class="topbar__status-texto">{{ ativo() ? 'Live' : 'Offline' }}</span>
+    </div>
+
+    <button
+      class="topbar__tema-btn"
+      (click)="temaAlterado.emit()"
+      [attr.aria-label]="temaEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+    >
+      <i [class]="'pi ' + (temaEscuro() ? 'pi-sun' : 'pi-moon')"></i>
+    </button>
+  </div>
+</header>
+
+<p-drawer
+  [visible]="drawerVisivel()"
+  (visibleChange)="drawerVisivel.set($event)"
+  position="left"
+  [style]="{ width: '260px', padding: 0 }"
+  [showCloseIcon]="false"
+>
+  <ng-template #content>
+    <app-sidebar
+      [temaEscuro]="temaEscuro()"
+      (temaAlterado)="temaAlterado.emit(); fecharDrawer()"
+    />
+  </ng-template>
+</p-drawer>

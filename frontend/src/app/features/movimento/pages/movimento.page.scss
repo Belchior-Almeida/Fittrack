@@ -1,0 +1,61 @@
+.tabela-card {
+  background: var(--app-card-bg);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+  transition: background 0.2s;
+}
+
+.tabela-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  &__total {
+    font-size: 0.85rem;
+    color: var(--app-text-muted);
+    font-weight: 500;
+  }
+
+  &__filtros {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+.treino-badge {
+  background: var(--app-badge-bg);
+  color: var(--app-badge-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  transition: background 0.2s;
+}
+
+.coordenada {
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: var(--app-text-muted);
+}
+
+.vel-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &__kmh {
+    font-weight: 600;
+    color: var(--app-text);
+  }
+
+  &__pace {
+    font-size: 0.75rem;
+    color: var(--app-text-subtle);
+  }
+}

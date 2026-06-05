@@ -1,0 +1,131 @@
+<app-page-header
+  titulo="Treinos"
+  subtitulo="Visão agregada por sessão de treino"
+  icone="pi-stopwatch"
+/>
+
+@if (erro()) {
+  <p-message severity="warn" [style]="{ marginBottom: '16px', display: 'block' }">
+    <span class="p-message-text">{{ erro() }}</span>
+  </p-message>
+}
+
+@if (carregando() && !treinos().length) {
+  <app-loading-skeleton label="treinos" />
+} @else if (!treinos().length) {
+  <app-empty-state
+    titulo="Sem treinos registrados"
+    mensagem="Os treinos aparecem assim que o dispositivo enviar dados."
+    icone="pi-stopwatch"
+  />
+} @else {
+  <div class="tabela-card">
+    <p-table
+      [value]="treinos()"
+      dataKey="treino_id"
+      [expandedRowKeys]="expandedRows"
+      [rowHover]="true"
+      [stripedRows]="true"
+    >
+      <ng-template #header>
+        <tr>
+          <th style="width: 3rem"></th>
+          <th pSortableColumn="treino_id" scope="col">Treino <p-sortIcon field="treino_id" /></th>
+          <th pSortableColumn="fcMedia" scope="col">FC Média <p-sortIcon field="fcMedia" /></th>
+          <th pSortableColumn="fcPico" scope="col">FC Pico <p-sortIcon field="fcPico" /></th>
+          <th pSortableColumn="velocidadeMedia" scope="col">Vel. Média <p-sortIcon field="velocidadeMedia" /></th>
+          <th pSortableColumn="passosTotais" scope="col">Passos <p-sortIcon field="passosTotais" /></th>
+          <th pSortableColumn="duracao" scope="col">Duração <p-sortIcon field="duracao" /></th>
+          <th scope="col">Leituras</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-t let-expanded="expanded">
+        <tr>
+          <td>
+            <button
+              pButton
+              type="button"
+              [pRowToggler]="t"
+              [text]="true"
+              [rounded]="true"
+              size="small"
+              [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+              [attr.aria-label]="'Expandir treino ' + t.treino_id"
+            ></button>
+          </td>
+          <td><span class="treino-badge treino-badge--lg">Treino {{ t.treino_id }}</span></td>
+          <td>
+            <span [class]="'zona-tag zona-' + zonaFcKey(t.fcMedia)">
+              {{ t.fcMedia }} bpm
+            </span>
+          </td>
+          <td><strong [class.fc-alerta]="t.fcPico >= 180">{{ t.fcPico }} bpm</strong></td>
+          <td>{{ t.velocidadeMedia }} km/h</td>
+          <td>{{ t.passosTotais }}</td>
+          <td><span class="duracao">{{ t.duracao }}</span></td>
+          <td><span class="leituras-badge">{{ t.totalLeituras }}</span></td>
+        </tr>
+      </ng-template>
+
+      <ng-template #expandedrow let-t>
+        <tr class="expanded-row">
+          <td colspan="8">
+            <div class="expanded-content">
+              @if (getBioDoTreino(t.treino_id).length) {
+                <div class="expanded-section">
+                  <h4 class="expanded-section__titulo">
+                    <i class="pi pi-heart"></i> Biometria
+                  </h4>
+                  <p-table [value]="getBioDoTreino(t.treino_id)">
+                    <ng-template #header>
+                      <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Data/Hora</th>
+                        <th scope="col">FC</th>
+                        <th scope="col">Temp.</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template #body let-l>
+                      <tr>
+                        <td>{{ l.id }}</td>
+                        <td>{{ l.ts | dateTimeBr }}</td>
+                        <td [class.fc-alerta]="l.freq_cardiaca >= 180">{{ l.freq_cardiaca }} bpm</td>
+                        <td>{{ l.temperatura_corporal }} °C</td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              }
+              @if (getGpsDoTreino(t.treino_id).length) {
+                <div class="expanded-section">
+                  <h4 class="expanded-section__titulo">
+                    <i class="pi pi-map-marker"></i> GPS
+                  </h4>
+                  <p-table [value]="getGpsDoTreino(t.treino_id)">
+                    <ng-template #header>
+                      <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Data/Hora</th>
+                        <th scope="col">Velocidade</th>
+                        <th scope="col">Passos</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template #body let-g>
+                      <tr>
+                        <td>{{ g.id }}</td>
+                        <td>{{ g.ts | dateTimeBr }}</td>
+                        <td>{{ g.velocidade }} km/h</td>
+                        <td>{{ g.passos }}</td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

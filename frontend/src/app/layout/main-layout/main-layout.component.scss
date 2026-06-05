@@ -1,0 +1,32 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+
+  &__sidebar {
+    @media (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__conteudo {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+
+    @media (max-width: 768px) {
+      margin-left: 0;
+    }
+  }
+
+  &__main {
+    flex: 1;
+    padding: 28px 32px;
+    background: var(--app-bg);
+
+    @media (max-width: 768px) {
+      padding: 16px;
+    }
+  }
+}
