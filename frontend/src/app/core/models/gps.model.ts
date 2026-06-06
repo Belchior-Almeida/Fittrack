@@ -1,5 +1,6 @@
 export interface LeituraGps {
   id: number;
+  atleta_id?: number;
   treino_id: number;
   ts: string;
   latitude: number;

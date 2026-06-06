@@ -1,0 +1,225 @@
+<app-page-header
+  titulo="Arquivos S3"
+  subtitulo="Vídeos de treinos, planilhas semanais e exportações GPX"
+  icone="pi-folder-open"
+/>
+
+@if (uploadStatus()) {
+  <p-message
+    [severity]="uploadStatus()!.tipo === 'sucesso' ? 'success' : 'error'"
+    [style]="{ marginBottom: '20px', display: 'block' }"
+  >
+    <span class="p-message-text">{{ uploadStatus()!.msg }}</span>
+  </p-message>
+}
+
+@if (erro()) {
+  <p-message severity="warn" [style]="{ marginBottom: '16px', display: 'block' }">
+    <span class="p-message-text">{{ erro() }}</span>
+  </p-message>
+}
+
+<!-- ── Upload cards ─────────────────────────────────────────────────────── -->
+<div class="arquivos__uploads">
+
+  <!-- Upload Vídeo -->
+  <div class="arquivos__card">
+    <div class="arquivos__card-header">
+      <i class="pi pi-video arquivos__card-icone arquivos__card-icone--video"></i>
+      <h3 class="arquivos__card-titulo">Vídeo de Treino</h3>
+    </div>
+    <p class="arquivos__card-desc">Envie um vídeo do treino para armazenamento no S3.</p>
+
+    <label class="arquivos__label">Treino</label>
+    <p-select
+      [options]="treinos()"
+      [ngModel]="treinoIdVideo()"
+      (ngModelChange)="treinoIdVideo.set($event)"
+      optionLabel="treino_id"
+      optionValue="treino_id"
+      placeholder="Selecione o treino"
+      [style]="{ width: '100%', marginBottom: '12px' }"
+    />
+
+    <label class="arquivos__label">Arquivo de vídeo</label>
+    <div class="arquivos__file-area">
+      <input type="file" accept="video/*" (change)="onVideoSelected($event)" class="arquivos__file-input" id="input-video" />
+      <label for="input-video" class="arquivos__file-label">
+        <i class="pi pi-upload"></i>
+        {{ videoFile ? videoFile.name : 'Escolher arquivo...' }}
+      </label>
+    </div>
+
+    <button pButton class="arquivos__btn-upload p-button-info" icon="pi pi-cloud-upload" label="Enviar Vídeo"
+      [disabled]="!videoFile || uploadando()" [loading]="uploadando()" (click)="uploadVideo()"></button>
+  </div>
+
+  <!-- Upload Planilha -->
+  <div class="arquivos__card">
+    <div class="arquivos__card-header">
+      <i class="pi pi-file-excel arquivos__card-icone arquivos__card-icone--planilha"></i>
+      <h3 class="arquivos__card-titulo">Planilha Semanal</h3>
+    </div>
+    <p class="arquivos__card-desc">Envie a planilha de planejamento semanal para o S3.</p>
+
+    <label class="arquivos__label">Arquivo (.xlsx, .xls, .csv)</label>
+    <div class="arquivos__file-area">
+      <input type="file" accept=".xlsx,.xls,.csv" (change)="onPlanilhaSelected($event)" class="arquivos__file-input" id="input-planilha" />
+      <label for="input-planilha" class="arquivos__file-label">
+        <i class="pi pi-upload"></i>
+        {{ planilhaFile ? planilhaFile.name : 'Escolher arquivo...' }}
+      </label>
+    </div>
+
+    <button pButton class="arquivos__btn-upload p-button-success" icon="pi pi-cloud-upload" label="Enviar Planilha"
+      [disabled]="!planilhaFile || uploadando()" [loading]="uploadando()" (click)="uploadPlanilha()"></button>
+  </div>
+
+  <!-- GPX por Treino -->
+  <div class="arquivos__card">
+    <div class="arquivos__card-header">
+      <i class="pi pi-map arquivos__card-icone arquivos__card-icone--gpx"></i>
+      <h3 class="arquivos__card-titulo">GPX por Treino</h3>
+    </div>
+    <p class="arquivos__card-desc">Exporte o percurso GPS de um treino específico.</p>
+
+    <!-- Filtros em cascata -->
+    <label class="arquivos__label">Filtrar por equipe</label>
+    <p-select
+      [options]="equipesOpcoes()"
+      [ngModel]="gpxTreinoEquipe()"
+      (ngModelChange)="onGpxTreinoEquipeChange($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todas as equipes"
+      [style]="{ width: '100%', marginBottom: '10px' }"
+    />
+
+    <label class="arquivos__label">Filtrar por tipo de treino</label>
+    <p-select
+      [options]="tiposOpcoes"
+      [ngModel]="gpxTreinoTipo()"
+      (ngModelChange)="onGpxTreinoTipoChange($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todos os tipos"
+      [style]="{ width: '100%', marginBottom: '10px' }"
+    />
+
+    <label class="arquivos__label">Treino</label>
+    <p-select
+      [options]="treinosGpxOpcoes()"
+      [ngModel]="gpxTreinoId()"
+      (ngModelChange)="gpxTreinoId.set($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Selecione o treino…"
+      [style]="{ width: '100%', marginBottom: '12px' }"
+    />
+
+    <button
+      pButton
+      class="arquivos__btn-upload p-button-warning"
+      icon="pi pi-download"
+      label="Exportar GPX"
+      [disabled]="gpxTreinoId() === null"
+      (click)="exportarGpxTreinoSelecionado()"
+    ></button>
+
+    <div class="arquivos__gpx-count">
+      <i class="pi pi-filter"></i>
+      {{ treinosFiltradosGpx().length }} treino(s) disponível(is)
+    </div>
+  </div>
+
+  <!-- GPX por Atleta -->
+  <div class="arquivos__card">
+    <div class="arquivos__card-header">
+      <i class="pi pi-user arquivos__card-icone arquivos__card-icone--gpx"></i>
+      <h3 class="arquivos__card-titulo">GPX por Atleta</h3>
+    </div>
+    <p class="arquivos__card-desc">Exporte o percurso acumulado de um atleta (todos os treinos).</p>
+
+    <label class="arquivos__label">Filtrar por equipe</label>
+    <p-select
+      [options]="equipesOpcoes()"
+      [ngModel]="gpxAtletaEquipe()"
+      (ngModelChange)="onGpxAtletaEquipeChange($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todas as equipes"
+      [style]="{ width: '100%', marginBottom: '10px' }"
+    />
+
+    <label class="arquivos__label">Atleta</label>
+    <p-select
+      [options]="atletasGpxOpcoes()"
+      [ngModel]="gpxAtletaId()"
+      (ngModelChange)="gpxAtletaId.set($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Selecione o atleta…"
+      [style]="{ width: '100%', marginBottom: '12px' }"
+    />
+
+    <button
+      pButton
+      class="arquivos__btn-upload p-button-info"
+      icon="pi pi-download"
+      label="Exportar GPX"
+      [disabled]="gpxAtletaId() === null"
+      (click)="exportarGpxAtletaSelecionado()"
+    ></button>
+
+    <div class="arquivos__gpx-count">
+      <i class="pi pi-users"></i>
+      {{ atletasFiltradosGpx().length }} atleta(s) disponível(is)
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Lista de arquivos no S3 ──────────────────────────────────────────── -->
+<div class="arquivos__lista-card">
+  <div class="arquivos__lista-header">
+    <h3 class="arquivos__lista-titulo">
+      <i class="pi pi-cloud"></i> Arquivos no bucket S3
+    </h3>
+    <button pButton class="p-button-sm p-button-outlined" icon="pi pi-refresh" label="Atualizar"
+      [loading]="carregando()" (click)="carregarArquivos()"></button>
+  </div>
+
+  @if (carregando()) {
+    <app-loading-skeleton label="arquivos" [linhas]="[1,2,3,4]" />
+  } @else if (arquivos().length === 0) {
+    <app-empty-state titulo="Nenhum arquivo no S3" mensagem="Faça upload de vídeos, planilhas ou exporte um percurso GPX." icone="pi-cloud" />
+  } @else {
+    <p-table [value]="arquivos()" [stripedRows]="true" [rowHover]="true" [tableStyle]="{ 'min-width': '100%' }">
+      <ng-template #header>
+        <tr>
+          <th>Nome do arquivo</th>
+          <th>Tipo</th>
+          <th>Tamanho</th>
+          <th>Modificado</th>
+          <th>Ação</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-a>
+        <tr>
+          <td class="arquivos__nome">
+            <i class="pi pi-file arquivos__nome-icone"></i>
+            {{ nomeArquivo(a.key) }}
+          </td>
+          <td><p-tag [value]="tipoArquivo(a.key)" [severity]="tipoSeverityS3(a.key)" /></td>
+          <td>{{ formatarBytes(a.tamanho) }}</td>
+          <td>{{ a.modificado | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>
+            <a [href]="a.url" target="_blank" class="arquivos__link">
+              <i class="pi pi-external-link"></i> Abrir
+            </a>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</div>
