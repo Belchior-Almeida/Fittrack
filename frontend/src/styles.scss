@@ -112,3 +112,64 @@ body {
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--app-border); border-radius: 3px; }
+
+/* ─────────── PrimeNG dark mode overrides ─────────── */
+.fittrack-dark {
+  /* Select dropdown */
+  .p-select {
+    background: var(--app-surface) !important;
+    border-color: var(--app-border) !important;
+    color: var(--app-text) !important;
+  }
+  .p-select-label { color: var(--app-text) !important; }
+  .p-select-overlay {
+    background: var(--app-card-bg) !important;
+    border-color: var(--app-border) !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,.4) !important;
+  }
+  .p-select-option {
+    color: var(--app-text) !important;
+    background: transparent !important;
+    &:hover { background: var(--app-card-bg-alt) !important; }
+    &.p-select-option-selected { background: rgba(62,147,132,.18) !important; color: #5dab9a !important; }
+  }
+  .p-select-empty-message { color: var(--app-text-muted) !important; }
+
+  /* InputText */
+  .p-inputtext {
+    background: var(--app-surface) !important;
+    border-color: var(--app-border) !important;
+    color: var(--app-text) !important;
+    &::placeholder { color: var(--app-text-subtle) !important; }
+    &:focus { border-color: #3e9384 !important; box-shadow: 0 0 0 2px rgba(62,147,132,.2) !important; }
+  }
+
+  /* Icon field */
+  .p-icon-field .p-inputicon { color: var(--app-text-subtle) !important; }
+
+  /* Table caption / header */
+  .p-datatable-header { background: var(--app-card-bg) !important; }
+  .p-datatable-thead > tr > th {
+    background: var(--app-card-bg-alt) !important;
+    color: var(--app-text-muted) !important;
+    border-color: var(--app-border) !important;
+  }
+  .p-datatable-tbody > tr {
+    background: var(--app-card-bg) !important;
+    color: var(--app-text) !important;
+    > td { border-color: var(--app-border) !important; }
+    &:hover > td { background: var(--app-card-bg-alt) !important; }
+    &.p-row-odd > td { background: var(--app-card-bg-alt) !important; }
+  }
+  .p-paginator {
+    background: var(--app-card-bg) !important;
+    border-color: var(--app-border) !important;
+    color: var(--app-text-muted) !important;
+    .p-paginator-page, .p-paginator-next, .p-paginator-prev,
+    .p-paginator-first, .p-paginator-last {
+      color: var(--app-text-muted) !important;
+      &:hover { background: var(--app-card-bg-alt) !important; }
+      &.p-highlight { background: rgba(62,147,132,.2) !important; color: #5dab9a !important; }
+    }
+  }
+}

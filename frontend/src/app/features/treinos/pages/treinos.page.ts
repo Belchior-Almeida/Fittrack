@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { Message } from 'primeng/message';
 import { ButtonDirective } from 'primeng/button';
@@ -18,7 +19,7 @@ import { ZonaFc } from '../../../core/models/zona-fc.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TableModule, Message, ButtonDirective,
+    TableModule, Message, ButtonDirective, DecimalPipe,
     PageHeaderComponent, EmptyStateComponent, LoadingSkeletonComponent,
     DateTimeBrPipe
   ],

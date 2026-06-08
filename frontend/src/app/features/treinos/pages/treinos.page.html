@@ -61,7 +61,10 @@
             </span>
           </td>
           <td><strong [class.fc-alerta]="t.fcPico >= 180">{{ t.fcPico }} bpm</strong></td>
-          <td>{{ t.velocidadeMedia }} km/h</td>
+          <td>
+            @if (t.velocidadeMedia > 0) { {{ t.velocidadeMedia | number:'1.1-1' }} km/h }
+            @else { <span style="color:var(--app-text-subtle)">—</span> }
+          </td>
           <td>{{ t.passosTotais }}</td>
           <td><span class="duracao">{{ t.duracao }}</span></td>
           <td><span class="leituras-badge">{{ t.totalLeituras }}</span></td>

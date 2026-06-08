@@ -1,6 +1,207 @@
 .dashboard {
-  &__alerta-fadiga {
+  &__filtros {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: var(--app-card-bg);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+    transition: background 0.2s;
+  }
+
+  &__filtros-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  &__filtros-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--app-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  &__filtros-limpar {
+    align-self: flex-end;
+  }
+
+  &__destaque {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--app-card-bg);
+    border: 2px solid #3e9384;
+    border-radius: var(--app-radius);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    animation: fadeIn 0.25s ease;
+    flex-wrap: wrap;
+  }
+
+  &__destaque-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(62, 147, 132, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    .pi { font-size: 1.4rem; color: #3e9384; }
+  }
+
+  &__destaque-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  &__destaque-nome {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--app-text);
+    line-height: 1;
+  }
+
+  &__destaque-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__destaque-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+
+    &--equipe {
+      background: rgba(62, 147, 132, 0.12);
+      color: #3e9384;
+      .pi { font-size: 0.7rem; }
+    }
+  }
+
+  &__destaque-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  &__destaque-kpi {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--app-text);
+    .pi { color: #3e9384; font-size: 0.9rem; }
+  }
+
+  &__contexto {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--app-text-muted);
+    background: var(--app-card-bg);
+    border-radius: var(--app-radius);
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    .pi { color: #3e9384; }
+    strong { color: var(--app-text); }
+  }
+
+  &__grafico-sub {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--app-text-subtle);
+    margin-left: 4px;
+  }
+
+  &__fadiga-panel {
+    background: #fef2f2;
+    border: 1.5px solid #ef4444;
+    border-radius: var(--app-radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
     animation: fadeIn 0.3s ease;
+
+    :host-context(.fittrack-dark) & {
+      background: #2d1515;
+      border-color: #ef4444;
+    }
+  }
+
+  &__fadiga-topo {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  &__fadiga-icone {
+    font-size: 1.5rem;
+    color: #ef4444;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  &__fadiga-titulo {
+    display: block;
+    color: #b91c1c;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  &__fadiga-sub {
+    font-size: 0.8rem;
+    color: #7f1d1d;
+  }
+
+  &__fadiga-recomendacoes {
+    padding-left: 36px;
+  }
+
+  &__fadiga-rec-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #b91c1c;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  &__fadiga-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    li {
+      font-size: 0.83rem;
+      color: #7f1d1d;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      .pi { color: #ef4444; font-size: 0.8rem; }
+    }
   }
 
   &__kpis {

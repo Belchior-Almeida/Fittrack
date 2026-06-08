@@ -19,93 +19,102 @@
     icone="pi-map-marker"
   />
 } @else {
+
+  <!-- Filtro por treino -->
+  <div class="mov__filtros">
+    <p-select
+      [options]="treinosDisponiveis()"
+      [ngModel]="filtroTreino()"
+      (ngModelChange)="filtroTreino.set($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todos os treinos"
+      [style]="{ width: '200px' }"
+    />
+    @if (filtroTreino() !== null) {
+      <button
+        pButton
+        class="p-button-text p-button-secondary p-button-sm"
+        icon="pi pi-times"
+        label="Limpar"
+        (click)="limparFiltro()"
+      ></button>
+    }
+    <span class="mov__total">{{ totalLeituras() }} leituras</span>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="mov__stats">
+    <div class="mov__stat-card">
+      <span class="mov__stat-label"><i class="pi pi-bolt"></i> Vel. Máxima</span>
+      <span class="mov__stat-valor">
+        {{ velMax() | number:'1.1-1' }}<span class="mov__stat-unidade">km/h</span>
+      </span>
+    </div>
+    <div class="mov__stat-card">
+      <span class="mov__stat-label"><i class="pi pi-chart-line"></i> Vel. Média</span>
+      <span class="mov__stat-valor">
+        {{ velMedia() | number:'1.1-1' }}<span class="mov__stat-unidade">km/h</span>
+      </span>
+    </div>
+    <div class="mov__stat-card">
+      <span class="mov__stat-label"><i class="pi pi-stopwatch"></i> Pace Médio</span>
+      <span class="mov__stat-valor mov__stat-valor--mono">
+        {{ velMedia() | paceFromKmh }}<span class="mov__stat-unidade">/km</span>
+      </span>
+    </div>
+    <div class="mov__stat-card">
+      <span class="mov__stat-label"><i class="pi pi-map-marker"></i> Total de Passos</span>
+      <span class="mov__stat-valor">{{ passosTotal() | number }}</span>
+    </div>
+  </div>
+
+  <!-- Tabela -->
   <div class="tabela-card">
     <p-table
-      #tabela
-      [value]="gps()"
+      [value]="gpsFiltrado()"
       [paginator]="true"
-      [rows]="10"
-      [rowsPerPageOptions]="[10, 25, 50]"
+      [rows]="15"
+      [rowsPerPageOptions]="[15, 30, 50]"
       [stripedRows]="true"
       [rowHover]="true"
       dataKey="id"
-      [loading]="carregando()"
       sortField="ts"
       [sortOrder]="-1"
-      [globalFilterFields]="['id','treino_id','velocidade','passos']"
-      [scrollable]="true"
       exportFilename="gps-fittrack"
     >
-      <ng-template #caption>
-        <div class="tabela-caption">
-          <span class="tabela-caption__total">{{ totalLeituras() }} leituras</span>
-          <div class="tabela-caption__filtros">
-            <p-select
-              [options]="treinosDisponiveis()"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Filtrar treino"
-              [style]="{ width: '160px' }"
-              (onChange)="filtrarPorTreino($event)"
-            />
-            <p-icon-field>
-              <p-inputicon class="pi pi-search" />
-              <input
-                pInputText
-                type="text"
-                placeholder="Busca global…"
-                (input)="aplicarFiltroGlobal($event)"
-                aria-label="Busca global"
-              />
-            </p-icon-field>
-            <button
-              pButton
-              pTooltip="Exportar CSV"
-              tooltipPosition="top"
-              icon="pi pi-download"
-              class="p-button-outlined p-button-sm"
-              (click)="exportar()"
-              aria-label="Exportar CSV"
-            ></button>
-          </div>
-        </div>
-      </ng-template>
-
       <ng-template #header>
         <tr>
-          <th pSortableColumn="id" scope="col">ID <p-sortIcon field="id" /></th>
-          <th pSortableColumn="treino_id" scope="col">Treino <p-sortIcon field="treino_id" /></th>
           <th pSortableColumn="ts" scope="col">Data/Hora <p-sortIcon field="ts" /></th>
-          <th pSortableColumn="latitude" scope="col">Latitude <p-sortIcon field="latitude" /></th>
-          <th pSortableColumn="longitude" scope="col">Longitude <p-sortIcon field="longitude" /></th>
+          <th pSortableColumn="treino_id" scope="col">Treino <p-sortIcon field="treino_id" /></th>
           <th pSortableColumn="velocidade" scope="col">Velocidade <p-sortIcon field="velocidade" /></th>
+          <th scope="col">Pace</th>
           <th pSortableColumn="passos" scope="col">Passos <p-sortIcon field="passos" /></th>
+          <th scope="col">Coordenadas</th>
         </tr>
       </ng-template>
 
       <ng-template #body let-g>
         <tr>
-          <td>{{ g.id }}</td>
-          <td><span class="treino-badge">{{ g.treino_id }}</span></td>
           <td>{{ g.ts | dateTimeBr }}</td>
-          <td class="coordenada">{{ g.latitude.toFixed(5) }}</td>
-          <td class="coordenada">{{ g.longitude.toFixed(5) }}</td>
+          <td><span class="treino-badge">{{ g.treino_id }}</span></td>
           <td>
-            <div class="vel-cell">
-              <span class="vel-cell__kmh">{{ g.velocidade }} km/h</span>
-              <span class="vel-cell__pace">{{ g.velocidade | paceFromKmh }}/km</span>
-            </div>
+            <span class="vel-valor" [class.vel-alta]="g.velocidade > 15">
+              {{ g.velocidade | number:'1.1-1' }} km/h
+            </span>
           </td>
-          <td>{{ g.passos }}</td>
+          <td class="pace-cell">{{ g.velocidade | paceFromKmh }}/km</td>
+          <td>{{ g.passos | number }}</td>
+          <td class="coord-cell">{{ g.latitude.toFixed(4) }}, {{ g.longitude.toFixed(4) }}</td>
         </tr>
       </ng-template>
 
       <ng-template #emptymessage>
         <tr>
-          <td colspan="7">
+          <td colspan="6">
             <app-empty-state
               titulo="Nenhuma leitura encontrada"
-              mensagem="Tente alterar os filtros"
+              mensagem="Tente alterar o filtro"
               icone="pi-filter-slash"
             />
           </td>

@@ -1,0 +1,132 @@
+<app-page-header
+  titulo="Equipe"
+  subtitulo="Comparação de desempenho entre atletas"
+  icone="pi-users"
+/>
+
+@if (erro()) {
+  <p-message severity="error" [style]="{ marginBottom: '20px', display: 'block' }">
+    <span class="p-message-text">{{ erro() }}</span>
+  </p-message>
+}
+
+@if (carregando()) {
+  <app-loading-skeleton label="atletas" [linhas]="[1,2,3]" />
+} @else if (comparacao().length === 0) {
+  <app-empty-state
+    titulo="Nenhum atleta encontrado"
+    mensagem="Cadastre atletas no banco de dados para visualizar a comparação."
+    icone="pi-users"
+  />
+} @else {
+
+  @if (melhorFc() || maiorVel()) {
+    <div class="equipe__destaques">
+      @if (melhorFc()) {
+        <div class="equipe__destaque equipe__destaque--fc">
+          <i class="pi pi-heart equipe__destaque-icone"></i>
+          <div>
+            <span class="equipe__destaque-label">Menor FC média</span>
+            <span class="equipe__destaque-valor">{{ melhorFc() }}</span>
+          </div>
+        </div>
+      }
+      @if (maiorVel()) {
+        <div class="equipe__destaque equipe__destaque--vel">
+          <i class="pi pi-bolt equipe__destaque-icone"></i>
+          <div>
+            <span class="equipe__destaque-label">Maior velocidade</span>
+            <span class="equipe__destaque-valor">{{ maiorVel() }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="equipe__tabela-card">
+    <div class="equipe__tabela-header">
+      <h3 class="equipe__tabela-titulo">
+        <i class="pi pi-chart-bar"></i> Desempenho comparativo
+      </h3>
+      <button
+        pButton
+        class="p-button-sm p-button-outlined"
+        icon="pi pi-refresh"
+        label="Atualizar"
+        (click)="carregar()"
+      ></button>
+    </div>
+
+    <p-table
+      [value]="comparacao()"
+      [stripedRows]="true"
+      [rowHover]="true"
+      [tableStyle]="{ 'min-width': '100%' }"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Atleta</th>
+          <th>Equipe</th>
+          <th>FC Média</th>
+          <th>FC Pico</th>
+          <th>Vel. Média</th>
+          <th>Passos</th>
+          <th>Zona FC</th>
+          <th>Status</th>
+          <th>Leituras</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        <tr>
+          <td class="equipe__atleta-nome">
+            <i class="pi pi-user equipe__atleta-icone"></i>
+            {{ row.atleta.nome }}
+          </td>
+          <td>{{ row.atleta.equipe_nome ?? '—' }}</td>
+          <td>
+            @if (row.fcMedia > 0) {
+              <span [class.fc-alerta]="row.fcMedia >= 180">{{ row.fcMedia }} bpm</span>
+            } @else { <span class="sem-dados">—</span> }
+          </td>
+          <td>
+            @if (row.fcPico > 0) {
+              <span [class.fc-alerta]="row.fcPico >= 180">{{ row.fcPico }} bpm</span>
+            } @else { <span class="sem-dados">—</span> }
+          </td>
+          <td>
+            @if (row.velMedia > 0) { {{ row.velMedia }} km/h }
+            @else { <span class="sem-dados">—</span> }
+          </td>
+          <td>
+            @if (row.passos > 0) { {{ row.passos | number:'1.0-0' }} }
+            @else { <span class="sem-dados">—</span> }
+          </td>
+          <td>
+            @if (row.zona) {
+              <span class="zona-badge zona-badge--{{ row.zona }}">{{ zonaLabel(row.zona) }}</span>
+            } @else { <span class="sem-dados">—</span> }
+          </td>
+          <td>
+            <p-tag
+              [value]="statusLabel(row)"
+              [severity]="statusSeverity(row)"
+            />
+          </td>
+          <td>{{ row.totalLeituras }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="9" style="text-align:center; padding: 32px; color: var(--app-text-muted);">
+            Nenhum dado de leitura disponível para comparação.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="equipe__aviso">
+    <i class="pi pi-info-circle"></i>
+    Os dados são atualizados em tempo real conforme o simulador envia novas leituras.
+  </div>
+}

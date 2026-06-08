@@ -3,17 +3,14 @@ import {
   Component,
   computed,
   inject,
-  ViewChild
+  signal
 } from '@angular/core';
-import { Table, TableModule } from 'primeng/table';
+import { DecimalPipe } from '@angular/common';
+import { TableModule } from 'primeng/table';
 import { Message } from 'primeng/message';
-import { InputText } from 'primeng/inputtext';
-import { IconField } from 'primeng/iconfield';
-import { InputIcon } from 'primeng/inputicon';
 import { Select } from 'primeng/select';
 import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from 'primeng/button';
-import { Tooltip } from 'primeng/tooltip';
 
 import { MonitoringService } from '../../../core/services/monitoring.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -27,8 +24,7 @@ import { DateTimeBrPipe } from '../../../shared/pipes/datetime-br.pipe';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TableModule, Message, InputText, IconField, InputIcon,
-    Select, FormsModule, ButtonDirective, Tooltip,
+    TableModule, Message, Select, FormsModule, ButtonDirective, DecimalPipe,
     PageHeaderComponent, EmptyStateComponent, LoadingSkeletonComponent,
     PaceFromKmhPipe, DateTimeBrPipe
   ],
@@ -36,32 +32,46 @@ import { DateTimeBrPipe } from '../../../shared/pipes/datetime-br.pipe';
   styleUrl: './movimento.page.scss'
 })
 export class MovimentoPage {
-  @ViewChild('tabela') tabela!: Table;
-
   private readonly monitoring = inject(MonitoringService);
 
   readonly carregando = this.monitoring.carregando;
   readonly erro       = this.monitoring.erro;
   readonly gps        = this.monitoring.gps;
 
+  readonly filtroTreino = signal<number | null>(null);
+
   readonly treinosDisponiveis = computed(() => {
-    const ids = [...new Set(this.gps().map(l => l.treino_id))].sort((a,b) => a-b);
+    const ids = [...new Set(this.gps().map(l => l.treino_id))].sort((a, b) => a - b);
     return [
       { label: 'Todos os treinos', value: null },
       ...ids.map(id => ({ label: `Treino ${id}`, value: id }))
     ];
   });
 
-  readonly totalLeituras = computed(() => this.gps().length);
+  readonly gpsFiltrado = computed(() => {
+    const ft = this.filtroTreino();
+    return ft === null ? this.gps() : this.gps().filter(g => g.treino_id === ft);
+  });
 
-  exportar(): void { this.tabela.exportCSV(); }
+  readonly velMax = computed(() => {
+    const dados = this.gpsFiltrado();
+    if (!dados.length) return 0;
+    return Math.max(...dados.map(g => g.velocidade));
+  });
 
-  filtrarPorTreino(event: { value: number | null }): void {
-    this.tabela.filter(event.value, 'treino_id', 'equals');
-  }
+  readonly velMedia = computed(() => {
+    const dados = this.gpsFiltrado();
+    if (!dados.length) return 0;
+    return dados.reduce((acc, g) => acc + g.velocidade, 0) / dados.length;
+  });
 
-  aplicarFiltroGlobal(event: Event): void {
-    const valor = (event.target as HTMLInputElement).value;
-    this.tabela.filterGlobal(valor, 'contains');
+  readonly passosTotal = computed(() =>
+    this.gpsFiltrado().reduce((acc, g) => acc + g.passos, 0)
+  );
+
+  readonly totalLeituras = computed(() => this.gpsFiltrado().length);
+
+  limparFiltro(): void {
+    this.filtroTreino.set(null);
   }
 }

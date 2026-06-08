@@ -1,5 +1,6 @@
 export interface LeituraBiometria {
   id: number;
+  atleta_id?: number;
   treino_id: number;
   ts: string;
   freq_cardiaca: number;

@@ -19,7 +19,7 @@ import { MonitoringService } from '../../core/services/monitoring.service';
   styleUrl: './sidebar.component.scss'
 })
 export class SidebarComponent {
-  temaEscuro  = input<boolean>(false);
+  temaEscuro   = input<boolean>(false);
   temaAlterado = output<void>();
 
   private readonly monitoring = inject(MonitoringService);
@@ -46,6 +46,16 @@ export class SidebarComponent {
       label: 'Treinos',
       icon:  'pi pi-stopwatch',
       routerLink: '/treinos'
+    },
+    {
+      label: 'Equipe',
+      icon:  'pi pi-users',
+      routerLink: '/equipe'
+    },
+    {
+      label: 'Arquivos S3',
+      icon:  'pi pi-folder-open',
+      routerLink: '/arquivos'
     }
   ];
 }

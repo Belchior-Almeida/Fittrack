@@ -4,18 +4,124 @@
   icone="pi-chart-line"
 />
 
-@if (emFadiga()) {
-  <p-message
-    severity="error"
-    class="dashboard__alerta-fadiga"
-    [style]="{ marginBottom: '20px', display: 'block' }"
-  >
-    <span class="p-message-text">
-      <i class="pi pi-exclamation-triangle" style="margin-right: 8px;"></i>
-      Alerta de fadiga: frequência cardíaca elevada
-      ({{ leituraBio()?.freq_cardiaca }} bpm). Reduza a intensidade.
+<!-- ── Barra de filtros ─────────────────────────────────────────────────── -->
+<div class="dashboard__filtros">
+  <div class="dashboard__filtros-grupo">
+    <span class="dashboard__filtros-label">Equipe</span>
+    <p-select
+      [options]="equipesOpcoes()"
+      [ngModel]="filtroEquipe()"
+      (ngModelChange)="onFiltroEquipeChange($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todas"
+      [style]="{ width: '160px' }"
+    />
+  </div>
+  <div class="dashboard__filtros-grupo">
+    <span class="dashboard__filtros-label">Tipo de Treino</span>
+    <p-select
+      [options]="tiposOpcoes"
+      [ngModel]="filtroTipoTreino()"
+      (ngModelChange)="onFiltroTipoChange($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todos"
+      [style]="{ width: '160px' }"
+    />
+  </div>
+  <div class="dashboard__filtros-grupo">
+    <span class="dashboard__filtros-label">Atleta</span>
+    <p-select
+      [options]="atletasOpcoes()"
+      [ngModel]="filtroAtleta()"
+      (ngModelChange)="filtroAtleta.set($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Todos"
+      [style]="{ width: '200px' }"
+    />
+  </div>
+  @if (temFiltro()) {
+    <button
+      pButton
+      class="p-button-text p-button-secondary p-button-sm dashboard__filtros-limpar"
+      icon="pi pi-times"
+      label="Limpar"
+      (click)="limparFiltros()"
+    ></button>
+  }
+</div>
+
+<!-- ── Destaque do atleta selecionado ──────────────────────────────────────── -->
+@if (atletaSelecionado()) {
+  <div class="dashboard__destaque">
+    <div class="dashboard__destaque-avatar">
+      <i class="pi pi-user"></i>
+    </div>
+    <div class="dashboard__destaque-info">
+      <span class="dashboard__destaque-nome">{{ atletaSelecionado()!.nome }}</span>
+      <div class="dashboard__destaque-tags">
+        <span class="dashboard__destaque-tag dashboard__destaque-tag--equipe">
+          <i class="pi pi-users"></i>
+          {{ atletaSelecionado()!.equipe_nome ?? '—' }}
+        </span>
+        <p-tag
+          [value]="tipoLabel(atletaSelecionado()!.tipo_treino)"
+          [severity]="tipoSeverity(atletaSelecionado()!.tipo_treino)"
+        />
+      </div>
+    </div>
+    <div class="dashboard__destaque-stats">
+      @if (leituraBio()) {
+        <span class="dashboard__destaque-kpi">
+          <i class="pi pi-heart"></i> {{ leituraBio()!.freq_cardiaca }} bpm
+        </span>
+      }
+      @if (leituraGps()) {
+        <span class="dashboard__destaque-kpi">
+          <i class="pi pi-bolt"></i> {{ leituraGps()!.velocidade }} km/h
+        </span>
+      }
+    </div>
+  </div>
+} @else if (temFiltro()) {
+  <!-- Contexto quando equipe ou tipo filtrado sem atleta específico -->
+  <div class="dashboard__contexto">
+    <i class="pi pi-filter"></i>
+    <span>
+      Exibindo
+      @if (filtroEquipe() !== null) { equipe <strong>{{ equipeSelecionadaNome() }}</strong> }
+      @if (filtroTipoTreino() !== null) { · treino <strong>{{ tipoLabel(filtroTipoTreino()!) }}</strong> }
+      &mdash; <strong>{{ atletasFiltrados().length }}</strong> atleta(s)
     </span>
-  </p-message>
+  </div>
+}
+
+<!-- ── Fadiga ──────────────────────────────────────────────────────────────── -->
+@if (emFadiga()) {
+  <div class="dashboard__fadiga-panel">
+    <div class="dashboard__fadiga-topo">
+      <i class="pi pi-exclamation-triangle dashboard__fadiga-icone"></i>
+      <div>
+        <strong class="dashboard__fadiga-titulo">Alerta de Fadiga Detectado</strong>
+        <span class="dashboard__fadiga-sub">
+          FC atual: {{ leituraBio()?.freq_cardiaca }} bpm
+          &nbsp;·&nbsp; Zona: <strong>Máximo</strong>
+          &nbsp;·&nbsp; Limite: 180 bpm
+        </span>
+      </div>
+    </div>
+    <div class="dashboard__fadiga-recomendacoes">
+      <span class="dashboard__fadiga-rec-label">Sugestões de descanso:</span>
+      <ul class="dashboard__fadiga-lista">
+        <li><i class="pi pi-arrow-down-left"></i> Reduza a intensidade imediatamente</li>
+        <li><i class="pi pi-clock"></i> Faça uma pausa ativa de 2 a 3 minutos</li>
+        <li><i class="pi pi-drop"></i> Hidrate-se — beba água agora</li>
+        <li><i class="pi pi-heart"></i> Aguarde a FC baixar abaixo de 160 bpm</li>
+      </ul>
+    </div>
+  </div>
 }
 
 @if (erro()) {
@@ -24,6 +130,7 @@
   </p-message>
 }
 
+<!-- ── KPIs ───────────────────────────────────────────────────────────────── -->
 @if (carregando() && !leituraBio()) {
   <app-loading-skeleton label="cards KPI" [linhas]="[1,2,3,4]" />
 } @else {
@@ -58,69 +165,47 @@
   </div>
 }
 
-@if (biometria().length > 0 || gps().length > 0) {
+<!-- ── Gráficos ───────────────────────────────────────────────────────────── -->
+@if (biometriaFiltrada().length > 0 || gpsFiltrado().length > 0) {
   <div class="dashboard__graficos">
     <div class="dashboard__grafico-card">
       <h3 class="dashboard__grafico-titulo">
         <i class="pi pi-heart"></i> Frequência Cardíaca
+        @if (atletaSelecionado()) {
+          <span class="dashboard__grafico-sub">— {{ atletaSelecionado()!.nome }}</span>
+        }
       </h3>
       <div class="dashboard__grafico-area">
-        <p-chart
-          type="line"
-          [data]="graficoFcDados()"
-          [options]="graficoOpcoes"
-          height="220"
-        />
+        <p-chart type="line" [data]="graficoFcDados()" [options]="graficoOpcoes" height="220" />
       </div>
     </div>
-
     <div class="dashboard__grafico-card">
       <h3 class="dashboard__grafico-titulo">
         <i class="pi pi-bolt"></i> Velocidade
+        @if (atletaSelecionado()) {
+          <span class="dashboard__grafico-sub">— {{ atletaSelecionado()!.nome }}</span>
+        }
       </h3>
       <div class="dashboard__grafico-area">
-        <p-chart
-          type="line"
-          [data]="graficoVelDados()"
-          [options]="graficoOpcoes"
-          height="220"
-        />
+        <p-chart type="line" [data]="graficoVelDados()" [options]="graficoOpcoes" height="220" />
       </div>
     </div>
   </div>
 
+  <!-- ── Mini-tabelas ─────────────────────────────────────────────────────── -->
   <div class="dashboard__tabelas">
     <div class="dashboard__tabela-card">
-      <h3 class="dashboard__tabela-titulo">
-        <i class="pi pi-heart"></i> Últimas leituras biométricas
-      </h3>
+      <h3 class="dashboard__tabela-titulo"><i class="pi pi-heart"></i> Últimas leituras biométricas</h3>
       @if (miniBio().length) {
-        <p-table
-          [value]="miniBio()"
-          [stripedRows]="true"
-          [rowHover]="true"
-          dataKey="id"
-          [tableStyle]="{ 'min-width': '100%' }"
-        >
+        <p-table [value]="miniBio()" [stripedRows]="true" [rowHover]="true" dataKey="id" [tableStyle]="{ 'min-width': '100%' }">
           <ng-template #header>
-            <tr>
-              <th>ID</th>
-              <th>Treino</th>
-              <th>Data/Hora</th>
-              <th>FC</th>
-              <th>Temp.</th>
-            </tr>
+            <tr><th>Treino</th><th>Data/Hora</th><th>FC</th><th>Temp.</th></tr>
           </ng-template>
           <ng-template #body let-l>
             <tr>
-              <td>{{ l.id }}</td>
               <td><span class="treino-badge">{{ l.treino_id }}</span></td>
               <td>{{ l.ts | dateTimeBr }}</td>
-              <td>
-                <span class="fc-valor" [class.fc-alerta]="l.freq_cardiaca >= 180">
-                  {{ l.freq_cardiaca }} bpm
-                </span>
-              </td>
+              <td><span class="fc-valor" [class.fc-alerta]="l.freq_cardiaca >= 180">{{ l.freq_cardiaca }} bpm</span></td>
               <td>{{ l.temperatura_corporal }} °C</td>
             </tr>
           </ng-template>
@@ -129,30 +214,15 @@
         <app-empty-state titulo="Sem leituras" icone="pi-heart" />
       }
     </div>
-
     <div class="dashboard__tabela-card">
-      <h3 class="dashboard__tabela-titulo">
-        <i class="pi pi-map-marker"></i> Últimas leituras GPS
-      </h3>
+      <h3 class="dashboard__tabela-titulo"><i class="pi pi-map-marker"></i> Últimas leituras GPS</h3>
       @if (miniGps().length) {
-        <p-table
-          [value]="miniGps()"
-          [stripedRows]="true"
-          [rowHover]="true"
-          dataKey="id"
-        >
+        <p-table [value]="miniGps()" [stripedRows]="true" [rowHover]="true" dataKey="id">
           <ng-template #header>
-            <tr>
-              <th>ID</th>
-              <th>Treino</th>
-              <th>Data/Hora</th>
-              <th>Velocidade</th>
-              <th>Passos</th>
-            </tr>
+            <tr><th>Treino</th><th>Data/Hora</th><th>Velocidade</th><th>Passos</th></tr>
           </ng-template>
           <ng-template #body let-g>
             <tr>
-              <td>{{ g.id }}</td>
               <td><span class="treino-badge">{{ g.treino_id }}</span></td>
               <td>{{ g.ts | dateTimeBr }}</td>
               <td>{{ g.velocidade }} km/h <span class="pace">({{ g.velocidade | paceFromKmh }}/km)</span></td>

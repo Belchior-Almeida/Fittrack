@@ -1,31 +1,70 @@
+.mov {
+  &__filtros {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  &__total {
+    font-size: 0.85rem;
+    color: var(--app-text-muted);
+    margin-left: auto;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  &__stat-card {
+    background: var(--app-card-bg);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+
+  &__stat-label {
+    font-size: 0.75rem;
+    color: var(--app-text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    .pi { color: #3e9384; font-size: 0.75rem; }
+  }
+
+  &__stat-valor {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--app-text);
+    line-height: 1;
+    &--mono { font-family: monospace; font-size: 1.4rem; }
+  }
+
+  &__stat-unidade {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--app-text-muted);
+    margin-left: 3px;
+  }
+}
+
 .tabela-card {
   background: var(--app-card-bg);
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow);
   overflow: hidden;
   transition: background 0.2s;
-}
-
-.tabela-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  &__total {
-    font-size: 0.85rem;
-    color: var(--app-text-muted);
-    font-weight: 500;
-  }
-
-  &__filtros {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
 }
 
 .treino-badge {
@@ -35,27 +74,23 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 12px;
-  transition: background 0.2s;
 }
 
-.coordenada {
-  font-family: monospace;
+.vel-valor {
+  font-weight: 600;
+  color: var(--app-text);
+  &.vel-alta { color: #3e9384; }
+}
+
+.pace-cell {
   font-size: 0.82rem;
   color: var(--app-text-muted);
+  font-family: monospace;
 }
 
-.vel-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-
-  &__kmh {
-    font-weight: 600;
-    color: var(--app-text);
-  }
-
-  &__pace {
-    font-size: 0.75rem;
-    color: var(--app-text-subtle);
-  }
+.coord-cell {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: var(--app-text-subtle);
+  white-space: nowrap;
 }

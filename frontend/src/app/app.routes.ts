@@ -26,6 +26,16 @@ export const routes: Routes = [
         path: 'treinos',
         loadChildren: () =>
           import('./features/treinos/treinos.routes').then(m => m.TREINOS_ROUTES)
+      },
+      {
+        path: 'equipe',
+        loadChildren: () =>
+          import('./features/equipe/equipe.routes').then(m => m.EQUIPE_ROUTES)
+      },
+      {
+        path: 'arquivos',
+        loadChildren: () =>
+          import('./features/arquivos/arquivos.routes').then(m => m.ARQUIVOS_ROUTES)
       }
     ]
   },
